@@ -6,7 +6,12 @@
 
 // Context_gles_1_0.cpp: Implements the GLES1-specific parts of Context.
 
+#include "common/PackedEnums.h"
 #include "common/unsafe_buffers.h"
+#ifdef UNSAFE_BUFFERS_BUILD
+#    pragma allow_unsafe_buffers
+#endif
+
 #include "libANGLE/Context.h"
 #include "libANGLE/Context.inl.h"
 #include "libANGLE/context_private_call.inl.h"
@@ -163,25 +168,19 @@ void Context::drawTexxv(const GLfixed *coords)
         ConvertFixedToFloat(coords[3]), ConvertFixedToFloat(coords[4])));
 }
 
-// GL_OES_matrix_palette
-void Context::currentPaletteMatrix(GLuint matrixpaletteindex)
+void Context::matrixIndexPointer(GLint size,
+                                 VertexAttribType type,
+                                 GLsizei stride,
+                                 const void *pointer)
 {
-    UNIMPLEMENTED();
+    vertexAttribIPointer(vertexArrayIndex(ClientVertexArrayType::MatrixIndex), size, type, stride,
+                         pointer);
 }
 
-void Context::loadPaletteFromModelViewMatrix()
+void Context::weightPointer(GLint size, VertexAttribType type, GLsizei stride, const void *pointer)
 {
-    UNIMPLEMENTED();
-}
-
-void Context::matrixIndexPointer(GLint size, GLenum type, GLsizei stride, const void *pointer)
-{
-    UNIMPLEMENTED();
-}
-
-void Context::weightPointer(GLint size, GLenum type, GLsizei stride, const void *pointer)
-{
-    UNIMPLEMENTED();
+    vertexAttribPointer(vertexArrayIndex(ClientVertexArrayType::Weight), size, type, GL_FALSE,
+                        stride, pointer);
 }
 
 // GL_OES_point_size_array

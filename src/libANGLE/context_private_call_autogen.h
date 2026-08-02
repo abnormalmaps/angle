@@ -662,6 +662,11 @@ void ContextPrivatePolygonOffsetClamp(PrivateState *privateState,
                                       GLfloat factor,
                                       GLfloat units,
                                       GLfloat clamp);
+void ContextPrivateCurrentPaletteMatrix(PrivateState *privateState,
+                                        PrivateStateCache *privateStateCache,
+                                        GLuint matrixpaletteindex);
+void ContextPrivateLoadPaletteFromModelViewMatrix(PrivateState *privateState,
+                                                  PrivateStateCache *privateStateCache);
 void ContextPrivateShadingRateQCOM(PrivateState *privateState,
                                    PrivateStateCache *privateStateCache,
                                    ShadingRate ratePacked);

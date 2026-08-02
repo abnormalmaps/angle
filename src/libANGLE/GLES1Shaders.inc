@@ -33,6 +33,7 @@
 // bool enable_draw_texture
 // bool enable_fog
 // bool enable_lighting
+// bool enable_matrix_palette
 // bool enable_normalize
 // bool enable_rescale_normal
 // bool enable_texture_2d[kMaxTexUnits]
@@ -67,8 +68,9 @@ constexpr char kGLES1TexUnitsDefine[] = R"(#define kTexUnits )";
 constexpr char kGLES1DrawVShaderHeader[] = R"(#version 300 es
 precision highp float;
 
-#define kMaxTexUnits 4u
-#define kMaxLights   8u
+#define kMaxTexUnits          4u
+#define kMaxLights            8u
+#define kMaxMatrixPaletteSize 32u
 )";
 
 constexpr char kGLES1DrawVShader[] = R"(
@@ -77,6 +79,8 @@ in vec4 pos;
 in vec3 normal;
 in mediump vec4 color;
 in float pointsize;
+in uvec4 matrixindex;
+in vec4 weight;
 #if kTexUnits >= 1u
 in mediump vec4 texcoord0;
 #endif
@@ -94,6 +98,8 @@ uniform mat4 projection;
 uniform mat4 modelview;
 uniform mat4 modelview_invtr;
 uniform mat4 texture_matrix[kMaxTexUnits];
+uniform mat4 matrix_palette[kMaxMatrixPaletteSize];
+uniform mat4 inv_matrix_palette[kMaxMatrixPaletteSize];
 
 // Point rasterization//////////////////////////////////////////////////////////
 
@@ -127,6 +133,10 @@ uniform float light_attenuation_quadratics[kMaxLights];
 uniform vec4 draw_texture_coords;
 uniform vec2 draw_texture_dims;
 uniform mediump vec4 draw_texture_normalized_crop_rect[kMaxTexUnits];
+
+// GL_OES_matrix_palette////////////////////////////////////////////////////////
+
+uniform int matrix_palette_size;
 
 // Varyings/////////////////////////////////////////////////////////////////////
 
@@ -292,7 +302,15 @@ mediump vec3 drawTextureTexCoord(int vertexId, uint textureUnit)
 
 vec4 calcWorldPosition(vec4 posInput)
 {
-    return modelview * posInput;
+    if (enable_matrix_palette) {
+        vec4 worldPos = vec4(0, 0, 0, 0);
+        for (int i = 0; i < matrix_palette_size; i++) {
+            worldPos += weight[i] * matrix_palette[matrixindex[i]] * posInput;
+        }
+        return worldPos;
+    } else {
+        return modelview * posInput;
+    }
 }
 
 vec4 calcNdcFromWorldPosition(vec4 worldPos)
@@ -314,27 +332,40 @@ float calcPointSize(vec4 ndcPos)
 
 vec3 calcNormal(vec3 normalInput)
 {
-    mat3 mvInvTr3 = mat3(modelview_invtr);
-    vec3 result   = mvInvTr3 * normalInput;
-
-    if (enable_rescale_normal)
-    {
-        float rescale   = 1.0;
-        vec3 rescaleVec = vec3(mvInvTr3[2]);
-        float len       = length(rescaleVec);
-        if (len > 0.0)
-        {
-            rescale = 1.0 / len;
+    if (enable_matrix_palette) {
+        vec3 result = vec3(0.0);
+        for (int i = 0; i < matrix_palette_size; i++) {
+            result += weight[i] * mat3(inv_matrix_palette[matrixindex[i]]) * normalInput;
         }
-        result *= rescale;
-    }
+        if (enable_rescale_normal || enable_normalize)
+        {
+            // I think this is a legal implemntation of RESCALE_NORMAL?
+            result = normalize(result);
+        }
+        return result;
+    } else {
+        mat3 mvInvTr3 = mat3(modelview_invtr);
+        vec3 result   = mvInvTr3 * normalInput;
 
-    if (enable_normalize)
-    {
-        result = normalize(result);
-    }
+        if (enable_rescale_normal)
+        {
+            float rescale   = 1.0;
+            vec3 rescaleVec = vec3(mvInvTr3[2]);
+            float len       = length(rescaleVec);
+            if (len > 0.0)
+            {
+                rescale = 1.0 / len;
+            }
+            result *= rescale;
+        }
 
-    return result;
+        if (enable_normalize)
+        {
+            result = normalize(result);
+        }
+
+        return result;
+    }
 }
 
 void main()

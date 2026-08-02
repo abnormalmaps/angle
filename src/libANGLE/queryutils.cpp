@@ -2504,6 +2504,20 @@ ClientVertexArrayType ParamToVertexArrayType(GLenum param)
         case GL_TEXTURE_COORD_ARRAY_TYPE:
         case GL_TEXTURE_COORD_ARRAY_POINTER:
             return ClientVertexArrayType::TextureCoord;
+        case GL_MATRIX_INDEX_ARRAY_OES:
+        case GL_MATRIX_INDEX_ARRAY_BUFFER_BINDING_OES:
+        case GL_MATRIX_INDEX_ARRAY_SIZE_OES:
+        case GL_MATRIX_INDEX_ARRAY_TYPE_OES:
+        case GL_MATRIX_INDEX_ARRAY_STRIDE_OES:
+        case GL_MATRIX_INDEX_ARRAY_POINTER_OES:
+            return ClientVertexArrayType::MatrixIndex;
+        case GL_WEIGHT_ARRAY_OES:
+        case GL_WEIGHT_ARRAY_SIZE_OES:
+        case GL_WEIGHT_ARRAY_TYPE_OES:
+        case GL_WEIGHT_ARRAY_STRIDE_OES:
+        case GL_WEIGHT_ARRAY_BUFFER_BINDING_OES:
+        case GL_WEIGHT_ARRAY_POINTER_OES:
+            return ClientVertexArrayType::Weight;
         default:
             UNREACHABLE();
             return ClientVertexArrayType::InvalidEnum;
@@ -4042,6 +4056,32 @@ bool GetQueryParameterInfo(const State &glState,
                 *type      = GL_BOOL;
                 *numParams = 1;
                 return true;
+        }
+        if (extensions.matrixPaletteOES)
+        {
+            switch (pname)
+            {
+                case GL_MAX_PALETTE_MATRICES_OES:
+                case GL_MAX_VERTEX_UNITS_OES:
+                case GL_CURRENT_PALETTE_MATRIX_OES:
+                case GL_MATRIX_INDEX_ARRAY_SIZE_OES:
+                case GL_WEIGHT_ARRAY_SIZE_OES:
+                case GL_MATRIX_INDEX_ARRAY_TYPE_OES:
+                case GL_WEIGHT_ARRAY_TYPE_OES:
+                case GL_MATRIX_INDEX_ARRAY_STRIDE_OES:
+                case GL_WEIGHT_ARRAY_STRIDE_OES:
+                case GL_MATRIX_INDEX_ARRAY_BUFFER_BINDING_OES:
+                case GL_WEIGHT_ARRAY_BUFFER_BINDING_OES:
+                    *type      = GL_INT;
+                    *numParams = 1;
+                    return true;
+                case GL_MATRIX_PALETTE_OES:
+                case GL_MATRIX_INDEX_ARRAY_OES:
+                case GL_WEIGHT_ARRAY_OES:
+                    *type      = GL_BOOL;
+                    *numParams = 1;
+                    return true;
+            }
         }
     }
 

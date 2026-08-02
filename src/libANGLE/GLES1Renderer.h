@@ -12,6 +12,7 @@
 
 #include "GLES1State.h"
 #include "angle_gl.h"
+#include "common/PackedEnums.h"
 #include "common/angleutils.h"
 #include "common/hash_containers.h"
 #include "libANGLE/angletypes.h"
@@ -44,14 +45,16 @@ enum class GLES1StateEnables : uint64_t
     ColorMaterial                  = 10,
     LightModelTwoSided             = 11,
     LogicOpThroughFramebufferFetch = 12,
+    MatrixPalette                  = 13,
 
-    InvalidEnum = 13,
-    EnumCount   = 13,
+    InvalidEnum = 14,
+    EnumCount   = 14,
 };
 
-constexpr int kClipPlaneCount = 6;
-constexpr int kTexUnitCount   = 4;
-constexpr int kLightCount     = 8;
+constexpr int kClipPlaneCount    = 6;
+constexpr int kTexUnitCount      = 4;
+constexpr int kLightCount        = 8;
+constexpr int kMatrixPaletteSize = 32;
 
 using GLES1StateEnabledBitSet = angle::PackedEnumBitSet<GLES1StateEnables, uint64_t>;
 
@@ -211,7 +214,9 @@ class GLES1Renderer final : angle::NonCopyable
     static constexpr int kNormalAttribIndex           = 1;
     static constexpr int kColorAttribIndex            = 2;
     static constexpr int kPointSizeAttribIndex        = 3;
-    static constexpr int kTextureCoordAttribIndexBase = 4;
+    static constexpr int kMatrixIndexAttribIndex      = 4;
+    static constexpr int kWeightAttribIndex           = 5;
+    static constexpr int kTextureCoordAttribIndexBase = 6;
 
     bool mRendererProgramInitialized;
     ShaderProgramManager *mShaderPrograms;
@@ -245,6 +250,8 @@ class GLES1Renderer final : angle::NonCopyable
         UniformLocation projMatrixLoc;
         UniformLocation modelviewMatrixLoc;
         UniformLocation textureMatrixLoc;
+        UniformLocation matrixPaletteLoc;
+        UniformLocation invMatrixPaletteLoc;
         UniformLocation modelviewInvTrLoc;
 
         // Texturing
@@ -300,6 +307,9 @@ class GLES1Renderer final : angle::NonCopyable
         UniformLocation drawTextureCoordsLoc;
         UniformLocation drawTextureDimsLoc;
         UniformLocation drawTextureNormalizedCropRectLoc;
+
+        // Matrix palette
+        UniformLocation matrixPaletteSizeLoc;
     };
 
     struct GLES1UniformBuffers
@@ -328,6 +338,10 @@ class GLES1Renderer final : angle::NonCopyable
 
         // Texture crop rectangles
         std::array<Vec4Uniform, kTexUnitCount> texCropRects;
+
+        // Matrix palette
+        std::array<Mat4Uniform, kMatrixPaletteSize> matrixPalette;
+        std::array<Mat4Uniform, kMatrixPaletteSize> invMatrixPalette;
     };
 
     struct GLES1UberShaderState

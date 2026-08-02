@@ -399,6 +399,14 @@ bool ValidateGetPointerv(const Context *context,
             }
             break;
 
+        case GL_MATRIX_INDEX_ARRAY_POINTER_OES:
+        case GL_WEIGHT_ARRAY_POINTER_OES:
+            if (context->getClientVersion() >= ES_2_0 || !context->getExtensions().matrixPaletteOES)
+            {
+                ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidPointerQuery);
+                return false;
+            }
+            break;
         case GL_DEBUG_CALLBACK_FUNCTION:
         case GL_DEBUG_CALLBACK_USER_PARAM:
             if (!context->getExtensions().debugKHR)

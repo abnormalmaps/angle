@@ -27,10 +27,10 @@
     void drawTexxv(const GLfixed *coords);                                                         \
     /* GL_OES_framebuffer_object */                                                                \
     /* GL_OES_matrix_palette */                                                                    \
-    void currentPaletteMatrix(GLuint matrixpaletteindex);                                          \
-    void loadPaletteFromModelViewMatrix();                                                         \
-    void matrixIndexPointer(GLint size, GLenum type, GLsizei stride, const void *pointer);         \
-    void weightPointer(GLint size, GLenum type, GLsizei stride, const void *pointer);              \
+    void matrixIndexPointer(GLint size, VertexAttribType typePacked, GLsizei stride,               \
+                            const void *pointer);                                                  \
+    void weightPointer(GLint size, VertexAttribType typePacked, GLsizei stride,                    \
+                       const void *pointer);                                                       \
     /* GL_OES_point_size_array */                                                                  \
     void pointSizePointer(VertexAttribType typePacked, GLsizei stride, const void *pointer);       \
     /* GL_OES_point_sprite */                                                                      \

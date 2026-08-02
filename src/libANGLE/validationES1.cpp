@@ -1,4 +1,3 @@
-//
 // Copyright 2018 The ANGLE Project Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
@@ -7,6 +6,11 @@
 // validationES1.cpp: Validation functions for OpenGL ES 1.0 entry point parameters
 
 #include "common/unsafe_buffers.h"
+#include "common/PackedEnums.h"
+#ifdef UNSAFE_BUFFERS_BUILD
+#    pragma allow_unsafe_buffers
+#endif
+
 #include "libANGLE/validationES1_autogen.h"
 
 #include "common/debug.h"
@@ -67,6 +71,14 @@ bool ValidateClientStateCommon(const Context *context,
                 return false;
             }
             return true;
+        case ClientVertexArrayType::MatrixIndex:
+        case ClientVertexArrayType::Weight:
+            if (!context->getExtensions().matrixPaletteOES)
+            {
+                ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kMatrixPaletteExtensionNotEnabled);
+                return false;
+            }
+            return true;
         default:
             ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidClientState);
             return false;
@@ -115,6 +127,16 @@ bool ValidateBuiltinVertexAttributeCommon(const Context *context,
             minSize = 1;
             maxSize = 1;
             break;
+        case ClientVertexArrayType::MatrixIndex:
+        case ClientVertexArrayType::Weight:
+            minSize = 1;
+            maxSize = context->getCaps().maxVertexUnits;
+            if (!context->getExtensions().matrixPaletteOES)
+            {
+                ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kMatrixPaletteExtensionNotEnabled);
+                return false;
+            }
+            break;
         default:
             UNREACHABLE();
             return false;
@@ -129,7 +151,9 @@ bool ValidateBuiltinVertexAttributeCommon(const Context *context,
     switch (type)
     {
         case VertexAttribType::Byte:
-            if (arrayType == ClientVertexArrayType::PointSize)
+            if (arrayType == ClientVertexArrayType::PointSize ||
+                arrayType == ClientVertexArrayType::MatrixIndex ||
+                arrayType == ClientVertexArrayType::Weight)
             {
                 ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidVertexPointerType);
                 return false;
@@ -137,7 +161,9 @@ bool ValidateBuiltinVertexAttributeCommon(const Context *context,
             break;
         case VertexAttribType::Short:
             if (arrayType == ClientVertexArrayType::PointSize ||
-                arrayType == ClientVertexArrayType::Color)
+                arrayType == ClientVertexArrayType::Color ||
+                arrayType == ClientVertexArrayType::MatrixIndex ||
+                arrayType == ClientVertexArrayType::Weight)
             {
                 ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidVertexPointerType);
                 return false;
@@ -145,9 +171,15 @@ bool ValidateBuiltinVertexAttributeCommon(const Context *context,
             break;
         case VertexAttribType::Fixed:
         case VertexAttribType::Float:
+            if (arrayType == ClientVertexArrayType::MatrixIndex)
+            {
+                ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidVertexPointerType);
+                return false;
+            }
             break;
         case VertexAttribType::UnsignedByte:
-            if (arrayType != ClientVertexArrayType::Color)
+            if (arrayType != ClientVertexArrayType::Color &&
+                arrayType != ClientVertexArrayType::MatrixIndex)
             {
                 ANGLE_VALIDATION_ERROR(GL_INVALID_ENUM, kInvalidVertexPointerType);
                 return false;
@@ -1126,6 +1158,7 @@ bool ValidateMatrixMode(const PrivateState &state,
         case MatrixType::Projection:
         case MatrixType::Modelview:
         case MatrixType::Texture:
+        case MatrixType::MatrixPalette:
             return true;
         default:
             errors->validationError(entryPoint, GL_INVALID_ENUM, kInvalidMatrixMode);
@@ -1528,34 +1561,57 @@ bool ValidateDrawTexxvOES(const Context *context,
                                  ConvertFixedToFloat(ANGLE_UNSAFE_TODO(coords[4])));
 }
 
-bool ValidateCurrentPaletteMatrixOES(const Context *context,
+bool ValidateCurrentPaletteMatrixOES(const PrivateState &state,
+                                     ErrorSet *errors,
                                      angle::EntryPoint entryPoint,
                                      GLuint matrixpaletteindex)
 {
-    UNIMPLEMENTED();
+    if (!state.getExtensions().matrixPaletteOES)
+    {
+        // TODO: IMM: idk what this is supposed to be here?
+        errors->validationError(entryPoint, GL_INVALID_ENUM, kMatrixPaletteExtensionNotEnabled);
+        return false;
+    }
+    if (matrixpaletteindex < 0 || matrixpaletteindex >= state.getCaps().maxPaletteMatrices)
+    {
+        errors->validationError(entryPoint, GL_INVALID_VALUE, kInvalidMatrixPalette);
+        return false;
+    }
+    return true;
+}
+
+bool ValidateLoadPaletteFromModelViewMatrixOES(const PrivateState &state,
+                                               ErrorSet *errors,
+                                               angle::EntryPoint entryPoint)
+{
+    if (!state.getExtensions().matrixPaletteOES)
+    {
+        errors->validationError(entryPoint, GL_INVALID_ENUM, kMatrixPaletteExtensionNotEnabled);
+        return false;
+    }
     return true;
 }
 
 bool ValidateMatrixIndexPointerOES(const Context *context,
                                    angle::EntryPoint entryPoint,
                                    GLint size,
-                                   GLenum type,
+                                   VertexAttribType type,
                                    GLsizei stride,
                                    const void *pointer)
 {
-    UNIMPLEMENTED();
-    return true;
+    return ValidateBuiltinVertexAttributeCommon(
+        context, entryPoint, ClientVertexArrayType::MatrixIndex, size, type, stride, pointer);
 }
 
 bool ValidateWeightPointerOES(const Context *context,
                               angle::EntryPoint entryPoint,
                               GLint size,
-                              GLenum type,
+                              VertexAttribType type,
                               GLsizei stride,
                               const void *pointer)
 {
-    UNIMPLEMENTED();
-    return true;
+    return ValidateBuiltinVertexAttributeCommon(context, entryPoint, ClientVertexArrayType::Weight,
+                                                size, type, stride, pointer);
 }
 
 bool ValidatePointSizePointerOES(const Context *context,

@@ -406,6 +406,11 @@ struct Caps
     GLfloat minSmoothLineWidth                  = 0.0f;
     GLfloat maxSmoothLineWidth                  = 0.0f;
 
+    // GLES1 emulation: GL_OES_matrix_palette
+    static constexpr int GlobalMatrixPaletteSize = 32;
+    GLuint maxPaletteMatrices                    = 0;
+    GLuint maxVertexUnits                        = 0;
+
     // ES 3.2 Table 21.40: Implementation Dependent Values
     GLfloat lineWidthGranularity    = 0.0f;
     GLfloat minMultisampleLineWidth = 0.0f;

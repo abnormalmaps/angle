@@ -1561,4 +1561,18 @@ inline void ContextPrivateVertexAttribIFormat(PrivateState *privateState,
     privateStateCache->onVertexArrayFormatChange();
 }
 
+// GL_OES_matrix_palette
+inline void ContextPrivateCurrentPaletteMatrix(PrivateState *privateState,
+                                               PrivateStateCache *privateStateCache,
+                                               GLuint matrixpaletteindex)
+{
+    privateState->getMutableGLES1State()->setCurrentMatrixPaletteIndex(matrixpaletteindex);
+}
+
+inline void ContextPrivateLoadPaletteFromModelViewMatrix(PrivateState *privateState,
+                                                  PrivateStateCache *privateStateCache) {
+    angle::Mat4 matrix = privateState->getMutableGLES1State()->getMatrixStack(MatrixType::Modelview).back();
+    privateState->getMutableGLES1State()->setCurrentPaletteMatrix(matrix);
+}
+
 }  // namespace gl

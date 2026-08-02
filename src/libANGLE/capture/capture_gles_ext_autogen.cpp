@@ -9742,21 +9742,22 @@ CallCapture CaptureLoadPaletteFromModelViewMatrixOES(const State &glState, bool 
 CallCapture CaptureMatrixIndexPointerOES(const State &glState,
                                          bool isCallValid,
                                          GLint size,
-                                         GLenum type,
+                                         VertexAttribType typePacked,
                                          GLsizei stride,
                                          const void *pointer)
 {
     ParamBuffer paramBuffer;
 
     paramBuffer.addValueParam("size", ParamType::TGLint, size);
-    paramBuffer.addEnumParam("type", GLESEnum::AllEnums, ParamType::TGLenum, type);
+    paramBuffer.addValueParam("typePacked", ParamType::TVertexAttribType, typePacked);
     paramBuffer.addValueParam("stride", ParamType::TGLsizei, stride);
 
     ParamCapture pointerParam("pointer", ParamType::TvoidConstPointer);
     if (isCallValid)
     {
         InitParamValue(ParamType::TvoidConstPointer, pointer, &pointerParam.value);
-        CaptureMatrixIndexPointerOES_pointer(glState, size, type, stride, pointer, &pointerParam);
+        CaptureMatrixIndexPointerOES_pointer(glState, size, typePacked, stride, pointer,
+                                             &pointerParam);
     }
     else
     {
@@ -9771,21 +9772,21 @@ CallCapture CaptureMatrixIndexPointerOES(const State &glState,
 CallCapture CaptureWeightPointerOES(const State &glState,
                                     bool isCallValid,
                                     GLint size,
-                                    GLenum type,
+                                    VertexAttribType typePacked,
                                     GLsizei stride,
                                     const void *pointer)
 {
     ParamBuffer paramBuffer;
 
     paramBuffer.addValueParam("size", ParamType::TGLint, size);
-    paramBuffer.addEnumParam("type", GLESEnum::AllEnums, ParamType::TGLenum, type);
+    paramBuffer.addValueParam("typePacked", ParamType::TVertexAttribType, typePacked);
     paramBuffer.addValueParam("stride", ParamType::TGLsizei, stride);
 
     ParamCapture pointerParam("pointer", ParamType::TvoidConstPointer);
     if (isCallValid)
     {
         InitParamValue(ParamType::TvoidConstPointer, pointer, &pointerParam.value);
-        CaptureWeightPointerOES_pointer(glState, size, type, stride, pointer, &pointerParam);
+        CaptureWeightPointerOES_pointer(glState, size, typePacked, stride, pointer, &pointerParam);
     }
     else
     {

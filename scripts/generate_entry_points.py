@@ -255,6 +255,9 @@ CONTEXT_PRIVATE_LIST = [
     'glVertexAttribFormat',
     'glVertexAttribIFormat',
     'glVertexBindingDivisor',
+
+    'glCurrentPaletteMatrix',
+    'glLoadPaletteFromModelViewMatrix',
 ]
 CONTEXT_PRIVATE_WILDCARDS = [
     'glBlendFunc*',

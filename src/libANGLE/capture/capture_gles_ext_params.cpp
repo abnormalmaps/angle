@@ -6,6 +6,7 @@
 // capture_gles_ext_params.cpp:
 //   Pointer parameter capture functions for the OpenGL ES extension entry points.
 
+#include "common/PackedEnums.h"
 #include "libANGLE/capture/capture_gles_ext_autogen.h"
 
 #include "libANGLE/capture/capture_gles_2_0_autogen.h"
@@ -3332,22 +3333,22 @@ void CaptureGetBufferPointervOES_params(const State &glState,
 // GL_OES_matrix_palette
 void CaptureMatrixIndexPointerOES_pointer(const State &glState,
                                           GLint size,
-                                          GLenum type,
+                                          VertexAttribType type,
                                           GLsizei stride,
                                           const void *pointer,
                                           ParamCapture *paramCapture)
 {
-    UNIMPLEMENTED();
+    CaptureVertexPointerGLES1(glState, ClientVertexArrayType::MatrixIndex, pointer, paramCapture);
 }
 
 void CaptureWeightPointerOES_pointer(const State &glState,
                                      GLint size,
-                                     GLenum type,
+                                     VertexAttribType type,
                                      GLsizei stride,
                                      const void *pointer,
                                      ParamCapture *paramCapture)
 {
-    UNIMPLEMENTED();
+    CaptureVertexPointerGLES1(glState, ClientVertexArrayType::Weight, pointer, paramCapture);
 }
 
 // GL_OES_point_size_array
@@ -3358,6 +3359,7 @@ void CapturePointSizePointerOES_pointer(const State &glState,
                                         ParamCapture *paramCapture)
 {
     CaptureVertexPointerGLES1(glState, ClientVertexArrayType::PointSize, pointer, paramCapture);
+
 }
 
 // GL_OES_query_matrix

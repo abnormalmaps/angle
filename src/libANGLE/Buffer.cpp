@@ -9,6 +9,7 @@
 // [OpenGL ES 2.0.24] section 2.9 page 21.
 
 #include "libANGLE/Buffer.h"
+#include <iomanip>
 
 #include "libANGLE/Context.h"
 #include "libANGLE/renderer/BufferImpl.h"

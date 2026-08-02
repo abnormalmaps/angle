@@ -890,6 +890,10 @@ Caps GenerateMinimumCaps(const Version &clientVersion, const Extensions &extensi
 
         caps.minSmoothPointSize = 1.0f;
         caps.maxSmoothPointSize = 1.0f;
+
+        // GL_OES_matrix_palette / OES_extended_matrix_palette
+        caps.maxPaletteMatrices = 32;
+        caps.maxVertexUnits = 4;
     }
 
     if (clientVersion >= Version(2, 0))

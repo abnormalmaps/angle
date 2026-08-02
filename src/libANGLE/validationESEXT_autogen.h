@@ -2384,19 +2384,20 @@ bool ValidateUnmapBufferOES(const Context *context,
                             BufferBinding targetPacked);
 
 // GL_OES_matrix_palette
-bool ValidateCurrentPaletteMatrixOES(const Context *context,
+bool ValidateCurrentPaletteMatrixOES(const PrivateState &state,
+                                     ErrorSet *errors,
                                      angle::EntryPoint entryPoint,
                                      GLuint matrixpaletteindex);
 bool ValidateMatrixIndexPointerOES(const Context *context,
                                    angle::EntryPoint entryPoint,
                                    GLint size,
-                                   GLenum type,
+                                   VertexAttribType typePacked,
                                    GLsizei stride,
                                    const void *pointer);
 bool ValidateWeightPointerOES(const Context *context,
                               angle::EntryPoint entryPoint,
                               GLint size,
-                              GLenum type,
+                              VertexAttribType typePacked,
                               GLsizei stride,
                               const void *pointer);
 

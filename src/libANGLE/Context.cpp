@@ -2601,6 +2601,8 @@ void Context::getIntegervImpl(GLenum pname, GLint *params) const
         case GL_COLOR_ARRAY_BUFFER_BINDING:
         case GL_POINT_SIZE_ARRAY_BUFFER_BINDING_OES:
         case GL_TEXTURE_COORD_ARRAY_BUFFER_BINDING:
+        case GL_MATRIX_INDEX_ARRAY_BUFFER_BINDING_OES:
+        case GL_WEIGHT_ARRAY_BUFFER_BINDING_OES:
             getIntegerVertexAttribImpl(pname, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, params);
             break;
         case GL_VERTEX_ARRAY_STRIDE:
@@ -2608,11 +2610,15 @@ void Context::getIntegervImpl(GLenum pname, GLint *params) const
         case GL_COLOR_ARRAY_STRIDE:
         case GL_POINT_SIZE_ARRAY_STRIDE_OES:
         case GL_TEXTURE_COORD_ARRAY_STRIDE:
+        case GL_MATRIX_INDEX_ARRAY_STRIDE_OES:
+        case GL_WEIGHT_ARRAY_STRIDE_OES:
             getIntegerVertexAttribImpl(pname, GL_VERTEX_ATTRIB_ARRAY_STRIDE, params);
             break;
         case GL_VERTEX_ARRAY_SIZE:
         case GL_COLOR_ARRAY_SIZE:
         case GL_TEXTURE_COORD_ARRAY_SIZE:
+        case GL_MATRIX_INDEX_ARRAY_SIZE_OES:
+        case GL_WEIGHT_ARRAY_SIZE_OES:
             getIntegerVertexAttribImpl(pname, GL_VERTEX_ATTRIB_ARRAY_SIZE, params);
             break;
         case GL_VERTEX_ARRAY_TYPE:
@@ -2620,6 +2626,8 @@ void Context::getIntegervImpl(GLenum pname, GLint *params) const
         case GL_NORMAL_ARRAY_TYPE:
         case GL_POINT_SIZE_ARRAY_TYPE_OES:
         case GL_TEXTURE_COORD_ARRAY_TYPE:
+        case GL_MATRIX_INDEX_ARRAY_TYPE_OES:
+        case GL_WEIGHT_ARRAY_TYPE_OES:
             getIntegerVertexAttribImpl(pname, GL_VERTEX_ATTRIB_ARRAY_TYPE, params);
             break;
 
@@ -2660,6 +2668,14 @@ void Context::getIntegervImpl(GLenum pname, GLint *params) const
 
         case GL_SHADING_RATE_EXT:
             *params = ToGLenum(mState.getShadingRateEXT());
+            break;
+
+        // GL_OES_matrix_palette
+        case GL_MAX_PALETTE_MATRICES_OES:
+            *params = mState.getCaps().maxPaletteMatrices;
+            break;
+        case GL_MAX_VERTEX_UNITS_OES:
+            *params = mState.getCaps().maxVertexUnits;
             break;
 
         default:
@@ -3987,6 +4003,7 @@ Extensions Context::generateSupportedExtensions() const
         supportedExtensions.drawTextureOES           = true;
         supportedExtensions.framebufferObjectOES     = true;
         supportedExtensions.stencil8OES              = true;
+        supportedExtensions.matrixPaletteOES         = true;
         supportedExtensions.parallelShaderCompileKHR = false;
         supportedExtensions.texture3DOES             = false;
         supportedExtensions.clipDistanceAPPLE        = false;
@@ -4349,6 +4366,8 @@ void Context::initCaps()
         caps->maxSmoothPointSize            = 1.0f;
         caps->minSmoothLineWidth            = 1.0f;
         caps->maxSmoothLineWidth            = 1.0f;
+        caps->maxPaletteMatrices = 32;
+        caps->maxVertexUnits = 4;
     }
 
     caps->maxDebugMessageLength   = 1024;

@@ -1133,6 +1133,9 @@
     "glMaterialxv": {
         "pname": "MaterialParameter"
     },
+    "glMatrixIndexPointer": {
+        "type": "VertexAttribType"
+    },
     "glMatrixMode": {
         "mode": "MatrixType"
     },
@@ -2027,5 +2030,8 @@
     },
     "glWaitSync": {
         "sync": "SyncID"
+    },
+    "glWeightPointer": {
+        "type": "VertexAttribType"
     }
 }

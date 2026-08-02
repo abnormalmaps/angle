@@ -755,6 +755,10 @@ bool ValidCapUncommon(const PrivateState &state, ErrorSet *errors, GLenum cap, b
                    state.getExtensions().textureCubeMapOES;
         case GL_POINT_SPRITE_OES:
             return state.getClientVersion() < Version(2, 0) && state.getExtensions().pointSpriteOES;
+        case GL_MATRIX_PALETTE_OES:
+        case GL_MATRIX_INDEX_ARRAY_OES:
+        case GL_WEIGHT_ARRAY_OES:
+            return state.getClientVersion() < Version(2, 0) && state.getExtensions().matrixPaletteOES;
         default:
             return false;
     }

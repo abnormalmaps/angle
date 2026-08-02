@@ -206,6 +206,10 @@ class GLES1State final : angle::NonCopyable
     void loadMatrix(const angle::Mat4 &m);
     void multMatrix(const angle::Mat4 &m);
 
+    void setCurrentMatrixPaletteIndex(unsigned int index);
+    unsigned int getCurrentMatrixPaletteIndex() const;
+    void setCurrentPaletteMatrix(const angle::Mat4 &m);
+
     void setTextureEnabled(GLint activeSampler, TextureType type, bool enabled);
 
     void setLogicOpEnabled(bool enabled);
@@ -268,6 +272,7 @@ class GLES1State final : angle::NonCopyable
         DIRTY_GLES1_CLIP_PLANES,
         DIRTY_GLES1_HINT_SETTING,
         DIRTY_GLES1_PROGRAM,
+        DIRTY_GLES1_MATRIX_PALETTE,
         DIRTY_GLES1_MAX,
     };
 
@@ -357,6 +362,15 @@ class GLES1State final : angle::NonCopyable
     HintSetting mPointSmoothHint;
     HintSetting mPerspectiveCorrectionHint;
     HintSetting mFogHint;
+
+    // GL_OES_matrix_palette
+    bool mMatrixPaletteEnabled;
+    unsigned int mCurrentMatrixPaletteIndex;
+
+    bool mMatrixIndexArrayEnabled;
+    bool mWeightArrayEnabled;
+
+    std::array<angle::Mat4, Caps::GlobalMatrixPaletteSize> mMatrixPalette;
 };
 
 }  // namespace gl

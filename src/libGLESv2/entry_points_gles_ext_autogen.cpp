@@ -17732,7 +17732,6 @@ void GL_APIENTRY GL_CurrentPaletteMatrixOES(GLuint matrixpaletteindex)
 
     if (ANGLE_LIKELY(context != nullptr))
     {
-        SCOPED_SHARE_CONTEXT_LOCK(context);
         bool isCallValid = context->skipValidation();
         if (!isCallValid)
         {
@@ -17742,9 +17741,10 @@ void GL_APIENTRY GL_CurrentPaletteMatrixOES(GLuint matrixpaletteindex)
                 const uint32_t errorCount = context->getPushedErrorCount();
 #endif
                 isCallValid = ValidateCurrentPaletteMatrixOES(
-                    context, angle::EntryPoint::GLCurrentPaletteMatrixOES, matrixpaletteindex);
+                    context->getPrivateState(), context->getMutableErrorSetForValidation(),
+                    angle::EntryPoint::GLCurrentPaletteMatrixOES, matrixpaletteindex);
 #if defined(ANGLE_ENABLE_ASSERTS)
-                ASSERT(context->getPushedErrorCount() - errorCount == (isCallValid ? 0 : 1));
+                ASSERT(isCallValid || context->getPushedErrorCount() != errorCount);
 #endif
             }
             else
@@ -17754,7 +17754,9 @@ void GL_APIENTRY GL_CurrentPaletteMatrixOES(GLuint matrixpaletteindex)
         }
         if (ANGLE_LIKELY(isCallValid))
         {
-            context->currentPaletteMatrix(matrixpaletteindex);
+            ContextPrivateCurrentPaletteMatrix(context->getMutablePrivateState(),
+                                               context->getMutablePrivateStateCache(),
+                                               matrixpaletteindex);
         }
         ANGLE_CAPTURE_GL(CurrentPaletteMatrixOES, isCallValid, context, matrixpaletteindex);
     }
@@ -17775,7 +17777,6 @@ void GL_APIENTRY GL_LoadPaletteFromModelViewMatrixOES()
 
     if (ANGLE_LIKELY(context != nullptr))
     {
-        SCOPED_SHARE_CONTEXT_LOCK(context);
         bool isCallValid = context->skipValidation();
         if (!isCallValid)
         {
@@ -17786,7 +17787,7 @@ void GL_APIENTRY GL_LoadPaletteFromModelViewMatrixOES()
 #endif
                 isCallValid = true;
 #if defined(ANGLE_ENABLE_ASSERTS)
-                ASSERT(context->getPushedErrorCount() - errorCount == (isCallValid ? 0 : 1));
+                ASSERT(isCallValid || context->getPushedErrorCount() != errorCount);
 #endif
             }
             else
@@ -17797,7 +17798,8 @@ void GL_APIENTRY GL_LoadPaletteFromModelViewMatrixOES()
         }
         if (ANGLE_LIKELY(isCallValid))
         {
-            context->loadPaletteFromModelViewMatrix();
+            ContextPrivateLoadPaletteFromModelViewMatrix(context->getMutablePrivateState(),
+                                                         context->getMutablePrivateStateCache());
         }
         ANGLE_CAPTURE_GL(LoadPaletteFromModelViewMatrixOES, isCallValid, context);
     }
@@ -17823,6 +17825,7 @@ void GL_APIENTRY GL_MatrixIndexPointerOES(GLint size,
 
     if (ANGLE_LIKELY(context != nullptr))
     {
+        VertexAttribType typePacked = PackParam<VertexAttribType>(type);
         SCOPED_SHARE_CONTEXT_LOCK(context);
         bool isCallValid = context->skipValidation();
         if (!isCallValid)
@@ -17833,7 +17836,7 @@ void GL_APIENTRY GL_MatrixIndexPointerOES(GLint size,
                 const uint32_t errorCount = context->getPushedErrorCount();
 #endif
                 isCallValid = ValidateMatrixIndexPointerOES(
-                    context, angle::EntryPoint::GLMatrixIndexPointerOES, size, type, stride,
+                    context, angle::EntryPoint::GLMatrixIndexPointerOES, size, typePacked, stride,
                     pointer);
 #if defined(ANGLE_ENABLE_ASSERTS)
                 ASSERT(context->getPushedErrorCount() - errorCount == (isCallValid ? 0 : 1));
@@ -17846,9 +17849,10 @@ void GL_APIENTRY GL_MatrixIndexPointerOES(GLint size,
         }
         if (ANGLE_LIKELY(isCallValid))
         {
-            context->matrixIndexPointer(size, type, stride, pointer);
+            context->matrixIndexPointer(size, typePacked, stride, pointer);
         }
-        ANGLE_CAPTURE_GL(MatrixIndexPointerOES, isCallValid, context, size, type, stride, pointer);
+        ANGLE_CAPTURE_GL(MatrixIndexPointerOES, isCallValid, context, size, typePacked, stride,
+                         pointer);
     }
     else
     {
@@ -17868,6 +17872,7 @@ void GL_APIENTRY GL_WeightPointerOES(GLint size, GLenum type, GLsizei stride, co
 
     if (ANGLE_LIKELY(context != nullptr))
     {
+        VertexAttribType typePacked = PackParam<VertexAttribType>(type);
         SCOPED_SHARE_CONTEXT_LOCK(context);
         bool isCallValid = context->skipValidation();
         if (!isCallValid)
@@ -17877,8 +17882,9 @@ void GL_APIENTRY GL_WeightPointerOES(GLint size, GLenum type, GLsizei stride, co
 #if defined(ANGLE_ENABLE_ASSERTS)
                 const uint32_t errorCount = context->getPushedErrorCount();
 #endif
-                isCallValid = ValidateWeightPointerOES(
-                    context, angle::EntryPoint::GLWeightPointerOES, size, type, stride, pointer);
+                isCallValid =
+                    ValidateWeightPointerOES(context, angle::EntryPoint::GLWeightPointerOES, size,
+                                             typePacked, stride, pointer);
 #if defined(ANGLE_ENABLE_ASSERTS)
                 ASSERT(context->getPushedErrorCount() - errorCount == (isCallValid ? 0 : 1));
 #endif
@@ -17890,9 +17896,9 @@ void GL_APIENTRY GL_WeightPointerOES(GLint size, GLenum type, GLsizei stride, co
         }
         if (ANGLE_LIKELY(isCallValid))
         {
-            context->weightPointer(size, type, stride, pointer);
+            context->weightPointer(size, typePacked, stride, pointer);
         }
-        ANGLE_CAPTURE_GL(WeightPointerOES, isCallValid, context, size, type, stride, pointer);
+        ANGLE_CAPTURE_GL(WeightPointerOES, isCallValid, context, size, typePacked, stride, pointer);
     }
     else
     {

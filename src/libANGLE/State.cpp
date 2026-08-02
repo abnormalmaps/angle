@@ -1599,6 +1599,9 @@ void PrivateState::setEnableFeature(GLenum feature, bool enabled)
         case GL_COLOR_LOGIC_OP:
             mGLES1State.setLogicOpEnabled(enabled);
             break;
+        case GL_MATRIX_PALETTE_OES:
+            mGLES1State.mMatrixPaletteEnabled = enabled;
+            break;
         default:
             UNREACHABLE();
     }
@@ -1758,6 +1761,12 @@ bool PrivateState::getEnableFeature(GLenum feature) const
             return mGLES1State.mPointSpriteEnabled;
         case GL_COLOR_LOGIC_OP:
             return mGLES1State.mLogicOpEnabled;
+        case GL_MATRIX_PALETTE_OES:
+            return mGLES1State.mMatrixPaletteEnabled;
+        case GL_MATRIX_INDEX_ARRAY_OES:
+            return mGLES1State.mMatrixIndexArrayEnabled;
+        case GL_WEIGHT_ARRAY_OES:
+            return mGLES1State.mWeightArrayEnabled;
         default:
             UNREACHABLE();
             return false;
@@ -2279,6 +2288,11 @@ void PrivateState::getIntegerv(GLenum pname, GLint *params) const
         // GL_KHR_blend_equation_advanced_coherent
         case GL_BLEND_ADVANCED_COHERENT_KHR:
             *params = mBlendAdvancedCoherent ? 1 : 0;
+            break;
+
+        // GL_matrix_palette_OES
+        case GL_CURRENT_PALETTE_MATRIX_OES:
+            *params = mGLES1State.mCurrentMatrixPaletteIndex;
             break;
 
         default:
@@ -3655,6 +3669,8 @@ void State::getPointerv(const Context *context, GLenum pname, void **params) con
         case GL_COLOR_ARRAY_POINTER:
         case GL_TEXTURE_COORD_ARRAY_POINTER:
         case GL_POINT_SIZE_ARRAY_POINTER_OES:
+        case GL_MATRIX_INDEX_ARRAY_POINTER_OES:
+        case GL_WEIGHT_ARRAY_POINTER_OES:
         {
             const int index = context->vertexArrayIndex(ParamToVertexArrayType(pname));
             *params = const_cast<void *>(getVertexArray()->getVertexAttribute(index).pointer);

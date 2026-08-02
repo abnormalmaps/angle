@@ -87,7 +87,11 @@ GLES1State::GLES1State()
       mLineSmoothHint(HintSetting::DontCare),
       mPointSmoothHint(HintSetting::DontCare),
       mPerspectiveCorrectionHint(HintSetting::DontCare),
-      mFogHint(HintSetting::DontCare)
+      mFogHint(HintSetting::DontCare),
+      mMatrixPaletteEnabled(false),
+      mCurrentMatrixPaletteIndex(0),
+      mMatrixIndexArrayEnabled(false),
+      mWeightArrayEnabled(false)
 {}
 
 GLES1State::~GLES1State() = default;
@@ -181,6 +185,16 @@ void GLES1State::initialize(const Context *context, const PrivateState *state)
     // The user-specified point size, GL_POINT_SIZE_MAX,
     // is initially equal to the implementation maximum.
     mPointParameters.pointSizeMax = caps.maxAliasedPointSize;
+
+    mMatrixPaletteEnabled      = false;
+    mCurrentMatrixPaletteIndex = 0;
+    mMatrixIndexArrayEnabled   = false;
+    mWeightArrayEnabled        = false;
+
+    for (auto &matrix : mMatrixPalette)
+    {
+        matrix = angle::Mat4();
+    }
 
     mDirtyBits.set();
 }
@@ -342,15 +356,48 @@ const GLES1State::MatrixStack &GLES1State::currentMatrixStack() const
 
 void GLES1State::loadMatrix(const angle::Mat4 &m)
 {
-    setDirty(DIRTY_GLES1_MATRICES);
-    currentMatrixStack().back() = m;
+    if (mMatrixMode == MatrixType::MatrixPalette)
+    {
+        setDirty(DIRTY_GLES1_MATRIX_PALETTE);
+        mMatrixPalette[mCurrentMatrixPaletteIndex] = m;
+    }
+    else
+    {
+        setDirty(DIRTY_GLES1_MATRICES);
+        currentMatrixStack().back() = m;
+    }
 }
 
 void GLES1State::multMatrix(const angle::Mat4 &m)
 {
-    setDirty(DIRTY_GLES1_MATRICES);
-    angle::Mat4 currentMatrix   = currentMatrixStack().back();
-    currentMatrixStack().back() = currentMatrix.product(m);
+    if (mMatrixMode == MatrixType::MatrixPalette)
+    {
+        setDirty(DIRTY_GLES1_MATRIX_PALETTE);
+        angle::Mat4 currentMatrix                  = mMatrixPalette[mCurrentMatrixPaletteIndex];
+        mMatrixPalette[mCurrentMatrixPaletteIndex] = currentMatrix.product(m);
+    }
+    else
+    {
+        setDirty(DIRTY_GLES1_MATRICES);
+        angle::Mat4 currentMatrix   = currentMatrixStack().back();
+        currentMatrixStack().back() = currentMatrix.product(m);
+    }
+}
+
+void GLES1State::setCurrentMatrixPaletteIndex(unsigned int index)
+{
+    assert(index < mMatrixPalette.size() && index >= 0);
+    mCurrentMatrixPaletteIndex = index;
+}
+
+unsigned int GLES1State::getCurrentMatrixPaletteIndex() const
+{
+    return mCurrentMatrixPaletteIndex;
+}
+
+void GLES1State::setCurrentPaletteMatrix(const angle::Mat4 &m) {
+    setDirty(DIRTY_GLES1_MATRIX_PALETTE);
+    mMatrixPalette[mCurrentMatrixPaletteIndex] = m;
 }
 
 void GLES1State::setTextureEnabled(GLint activeSampler, TextureType type, bool enabled)
@@ -391,6 +438,12 @@ void GLES1State::setClientStateEnabled(ClientVertexArrayType clientState, bool e
         case ClientVertexArrayType::TextureCoord:
             mTexCoordArrayEnabled[mClientActiveTexture] = enable;
             break;
+        case ClientVertexArrayType::MatrixIndex:
+            mMatrixIndexArrayEnabled = enable;
+            break;
+        case ClientVertexArrayType::Weight:
+            mWeightArrayEnabled = enable;
+            break;
         default:
             UNREACHABLE();
             break;
@@ -417,6 +470,10 @@ bool GLES1State::isClientStateEnabled(ClientVertexArrayType clientState) const
             return mPointSizeArrayEnabled;
         case ClientVertexArrayType::TextureCoord:
             return mTexCoordArrayEnabled[mClientActiveTexture];
+        case ClientVertexArrayType::MatrixIndex:
+            return mMatrixIndexArrayEnabled;
+        case ClientVertexArrayType::Weight:
+            return mWeightArrayEnabled;
         default:
             UNREACHABLE();
             return false;
@@ -556,11 +613,9 @@ AttributesMask GLES1State::getVertexArraysAttributeMask() const
     AttributesMask attribsMask;
 
     ClientVertexArrayType nonTexcoordArrays[] = {
-        ClientVertexArrayType::Vertex,
-        ClientVertexArrayType::Normal,
-        ClientVertexArrayType::Color,
-        ClientVertexArrayType::PointSize,
-    };
+        ClientVertexArrayType::Vertex,      ClientVertexArrayType::Normal,
+        ClientVertexArrayType::Color,       ClientVertexArrayType::PointSize,
+        ClientVertexArrayType::MatrixIndex, ClientVertexArrayType::Weight};
 
     for (const ClientVertexArrayType attrib : nonTexcoordArrays)
     {

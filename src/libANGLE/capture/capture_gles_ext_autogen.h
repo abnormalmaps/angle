@@ -2443,13 +2443,13 @@ angle::CallCapture CaptureLoadPaletteFromModelViewMatrixOES(const State &glState
 angle::CallCapture CaptureMatrixIndexPointerOES(const State &glState,
                                                 bool isCallValid,
                                                 GLint size,
-                                                GLenum type,
+                                                VertexAttribType typePacked,
                                                 GLsizei stride,
                                                 const void *pointer);
 angle::CallCapture CaptureWeightPointerOES(const State &glState,
                                            bool isCallValid,
                                            GLint size,
-                                           GLenum type,
+                                           VertexAttribType typePacked,
                                            GLsizei stride,
                                            const void *pointer);
 
@@ -4793,13 +4793,13 @@ void CaptureGetBufferPointervOES_params(const State &glState,
                                         angle::ParamCapture *paramCapture);
 void CaptureMatrixIndexPointerOES_pointer(const State &glState,
                                           GLint size,
-                                          GLenum type,
+                                          VertexAttribType typePacked,
                                           GLsizei stride,
                                           const void *pointer,
                                           angle::ParamCapture *paramCapture);
 void CaptureWeightPointerOES_pointer(const State &glState,
                                      GLint size,
-                                     GLenum type,
+                                     VertexAttribType typePacked,
                                      GLsizei stride,
                                      const void *pointer,
                                      angle::ParamCapture *paramCapture);

@@ -2897,7 +2897,6 @@ bool ValidateStateQuery(const Context *context,
                 return false;
             }
             break;
-
         default:
             break;
     }
@@ -4024,7 +4023,7 @@ const char *ValidateDrawStates(const Context *context, GLenum *outErrorCode)
         // Note: Framebuffer::getDrawBufferMask() excludes non-existing draw buffers.  But if
         // glDrawBuffers sets them to non-NONE, draw with advanced blend is still expected to fail.
         // So we can't do a quick check with getDrawBufferMask() alone.
-        const size_t drawBufferCount            = framebuffer->getDrawbufferStateCount();
+        const size_t drawBufferCount = framebuffer->getDrawbufferStateCount();
         const bool advancedBlendOnDrawBufferZero =
             drawBuffersWithAdvancedBlend[0] && framebuffer->getDrawBufferState(0) != GL_NONE;
         for (size_t drawBufferIndex = 1; drawBufferIndex < drawBufferCount; ++drawBufferIndex)
